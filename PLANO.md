@@ -22,7 +22,7 @@ Ideia central: a pessoa instala, adiciona o animal (nome, espécie, raça, foto)
 ## Pro (3,99 €/mês) — fase 2
 - Animais ilimitados (grátis: só 1 animal — decisão de Gutemberg para levar ao pagamento mais cedo; quem tem 2 ou mais, que é o criador típico, entra logo no Pro).
 - Lembretes com notificação.
-- Ficha de entrega/venda do filhote em PDF com histórico de saúde.
+- Ficha de entrega/adoção do filhote em PDF com histórico de saúde (objetivo é adoção responsável, não venda — decisão de Gutemberg em 2026-12-13; nada de custo por ninhada para precificar).
 - Cópia de segurança na nuvem e sincronização entre telemóveis.
 - Relatórios de gastos e ninhadas.
 
