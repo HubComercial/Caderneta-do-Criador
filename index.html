@@ -35,7 +35,10 @@ body{letter-spacing:.1px}h1{letter-spacing:-.5px}.card{border-radius:22px;paddin
 <a href="#" onclick="ir('lista')">🐾<span>Meus animais</span></a>
 <a href="#" onclick="ir('gestacao')">🤰<span>Calculadora de gestação</span></a>
 <a href="#" onclick="ir('cor')">🎨<span>Cor da app</span></a>
-<p><small>Grátis para 1 animal · Pro 3,99 €/mês</small></p>
+<a href="#" onclick="exportar();return false">💾<span>Guardar cópia dos dados</span></a>
+<a href="#" onclick="document.getElementById('importar').click();return false">📂<span>Restaurar cópia</span></a>
+<input id="importar" type="file" accept=".json" style="display:none">
+<p><small>Versão 1.1 · Grátis para 1 animal · Pro 3,99 €/mês</small></p>
 <button class="ghost" onclick="menu(false)">Fechar</button></div></nav>
 <div class="wrap">
 <div class="hero"><div class="pata">🐾</div><h1>Caderneta do <span>Criador</span></h1></div>
@@ -62,6 +65,7 @@ body{letter-spacing:.1px}h1{letter-spacing:-.5px}.card{border-radius:22px;paddin
 <div><label>Raça</label><input id="raca" placeholder="Ex.: Labrador"></div></div>
 <div class="row"><div><label>Sexo</label><select id="sexo"><option>Fêmea</option><option>Macho</option></select></div>
 <div><label>Nascimento</label><input id="nascimento" type="date"></div></div>
+<label>Avatar (se não puser foto)</label><select id="avatar"><option>🐶</option><option>🐱</option><option>🐦</option><option>🐰</option><option>🐠</option><option>🦎</option><option>🐾</option></select>
 <label>Foto (opcional)</label><input id="foto" type="file" accept="image/*">
 <button id="guardarAnimal">Guardar animal</button></section>
 
@@ -82,7 +86,7 @@ const eur=v=>v.toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
 function idadeAnos(n){return (Date.now()-new Date(n))/315576e5}
 function idade(n){if(!n)return'';const d=(Date.now()-new Date(n))/864e5;return d<60?Math.floor(d)+' dias':d<730?Math.floor(d/30)+' meses':(d/365).toFixed(1).replace('.',',')+' anos'}
 function render(){
- $('lista').innerHTML=animais.length?animais.map((a,i)=>`<div class="animal" onclick="abrir(${i})">${a.foto?`<img src="${a.foto}">`:'<img alt="">'}<div><strong>${a.nome}</strong> <span class="badge">${a.especie}</span><br><small>${a.raca||''} · ${a.sexo} ${a.nascimento?'· '+idade(a.nascimento):''}</small></div></div>`).join('<hr style="border-color:#eee3d2">'):'<small>Ainda não tem animais. Adicione o primeiro.</small>';
+ $('lista').innerHTML=animais.length?animais.map((a,i)=>`<div class="animal" onclick="abrir(${i})">${a.foto?`<img src="${a.foto}">`:`<span style="font-size:44px;width:64px;height:64px;display:grid;place-items:center;background:var(--soft);border-radius:50%">${a.avatar||'🐾'}</span>`}<div><strong>${a.nome}</strong> <span class="badge">${a.especie}</span><br><small>${a.raca||''} · ${a.sexo} ${a.nascimento?'· '+idade(a.nascimento):''}</small></div></div>`).join('<hr style="border-color:#eee3d2">'):'<small>Ainda não tem animais. Adicione o primeiro.</small>';
  const hoje=new Date().toISOString().slice(0,10);let lem=[];
  animais.forEach(a=>(a.saude||[]).forEach(s=>{if(s.proxima)lem.push({a:a.nome,t:s.tipo,d:s.proxima})}));
  lem.sort((x,y)=>x.d.localeCompare(y.d));
@@ -93,7 +97,7 @@ $('btnNovo').onclick=()=>{
  $('formAnimal').style.display='block';$('formAnimal').scrollIntoView({behavior:'smooth'})};
 $('guardarAnimal').onclick=()=>{
  const nome=$('nome').value.trim();if(!nome){alert('Dê um nome ao animal.');return}
- const a={nome,especie:$('especie').value,raca:$('raca').value,sexo:$('sexo').value,nascimento:$('nascimento').value,foto:'',saude:[],gastos:[],peso:[],notas:''};
+ const a={nome,especie:$('especie').value,raca:$('raca').value,sexo:$('sexo').value,nascimento:$('nascimento').value,foto:'',avatar:$('avatar').value,saude:[],gastos:[],peso:[],notas:''};
  const f=$('foto').files[0];
  const fim=()=>{animais.push(a);salvar();$('formAnimal').style.display='none';render();abrir(animais.length-1)};
  if(f){const r=new FileReader();r.onload=()=>{a.foto=r.result;fim()};r.readAsDataURL(f)}else fim();
@@ -119,7 +123,7 @@ window.abrir=i=>{atual=i;const a=animais[i];
  <div><label>Notas</label><input id="notas" value="${a.notas||''}" placeholder="Cio, ninhada, comportamento..."></div></div>
  <button class="ghost" onclick="guardarFicha()">Guardar peso e notas</button>
  <h3>🪪 Carteirinha digital</h3><div id="cartao" style="background:linear-gradient(135deg,var(--acc),var(--soft));border-radius:18px;padding:18px;color:#fff;display:flex;gap:14px;align-items:center">
-${a.foto?`<img src="${a.foto}" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #fff">`:''}
+${a.foto?`<img src="${a.foto}" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #fff">`:`<span style="font-size:56px">${a.avatar||'🐾'}</span>`}
 <div><strong style="font-size:22px">${a.nome}</strong><br>${a.especie}${a.raca?' · '+a.raca:''}<br><small style="color:#fff">${a.sexo}${a.nascimento?' · nasceu em '+a.nascimento:''}</small><br><small style="color:#fff">🐾 Caderneta do Criador</small></div></div>
 <button onclick="partilharCartao()">Partilhar carteirinha</button>
 <h3>📸 Diário de momentos</h3>
@@ -152,5 +156,9 @@ const f=$('mFoto').files[0];const fim=()=>{a.momentos.unshift(m);salvar();abrir(
 if(f){const r=new FileReader();r.onload=()=>{m.foto=r.result;fim()};r.readAsDataURL(f)}else fim()};
 window.partilharCartao=async()=>{const a=animais[atual];const txt=`🐾 ${a.nome} — ${a.especie}${a.raca?' · '+a.raca:''}\nCarteirinha da Caderneta do Criador`;
 if(navigator.share){try{await navigator.share({title:'Carteirinha de '+a.nome,text:txt,url:location.href})}catch(e){}}else{await navigator.clipboard.writeText(txt+' '+location.href);alert('Carteirinha copiada. Cole onde quiser partilhar.')}};
+window.exportar=()=>{const b=new Blob([JSON.stringify({animais,tema:localStorage.getItem('caderneta_tema')},null,2)],{type:'application/json'});
+const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='caderneta-copia.json';a.click()};
+$('importar').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+r.onload=()=>{try{const d=JSON.parse(r.result);animais=d.animais||[];salvar();render();menu(false);alert('Cópia restaurada: '+animais.length+' animal(is).')}catch(x){alert('Ficheiro inválido.')}};r.readAsText(f)};
 render();
 </script></body></html>
